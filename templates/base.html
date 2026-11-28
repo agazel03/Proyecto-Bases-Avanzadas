@@ -90,5 +90,74 @@ RESTRICCIONES:
         </div>
     </footer>
 
+    <!-- ===== CRONÓMETRO DE LAS PREVENTAS ===== -->
+    <script>
+        /*
+         * cronometroPantalla()
+         * QUÉ HACE:
+         *     Busca en la página todos los cronómetros y los hace bajar
+         *     segundo a segundo, mostrando el tiempo en formato mm:ss.
+         * ENTRADAS:
+         *     Ninguna directa. Lee cada <span class="cronometro"> de la página:
+         *       data-segundos -> segundos restantes que vienen de Redis (TTL).
+         *       data-prefijo  -> (opcional) texto antes del tiempo, ej. "Vence en ".
+         * SALIDAS:
+         *     No devuelve nada. Cambia el texto en pantalla cada segundo:
+         *     "Vence en 02:05", "Vence en 02:04"... y al llegar a 0 muestra
+         *     "Preventa cerrada".
+         * RESTRICCIONES:
+         *     - El valor inicial SIEMPRE viene de Redis; esta función solo lo anima.
+         *     - Al llegar a 0 recarga la página, para que Redis confirme que la
+         *       preventa venció (Redis ya borró la llave y desaparece de la lista).
+         *     - Si la página no tiene cronómetros, no hace nada.
+         */
+        function cronometroPantalla() {
+            // Buscamos todos los elementos con la clase "cronometro".
+            const cronometros = document.querySelectorAll(".cronometro");
+
+            // Si en esta página no hay ninguno, salimos de la función.
+            if (cronometros.length === 0) {
+                return;
+            }
+
+            // setInterval ejecuta esta función cada 1000 milisegundos (1 segundo).
+            setInterval(() => {
+                // Recorremos cada cronómetro de la página.
+                cronometros.forEach(c => {
+                    // Leemos los segundos que le quedan (vienen de data-segundos).
+                    let segundos = Number(c.dataset.segundos);
+
+                    // Si ya estaba cerrada, no hacemos nada más con este cronómetro.
+                    if (segundos <= 0) {
+                        return;
+                    }
+
+                    // Le restamos 1 y lo guardamos de vuelta en el HTML.
+                    segundos = segundos - 1;
+                    c.dataset.segundos = segundos;
+
+                    if (segundos <= 0) {
+                        // Se acabó el tiempo: avisamos en pantalla...
+                        c.textContent = "Preventa cerrada";
+                        // ...y recargamos la página después de 1.5 segundos.
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        // Convertimos a minutos y segundos. Ej.: 125 -> "02:05"
+                        // Math.floor(125 / 60) = 2 minutos; 125 % 60 = 5 segundos.
+                        // padStart(2, "0") agrega un cero adelante: "5" -> "05".
+                        const mm = String(Math.floor(segundos / 60)).padStart(2, "0");
+                        const ss = String(segundos % 60).padStart(2, "0");
+                        // El prefijo es opcional: si no hay data-prefijo, queda vacío.
+                        const prefijo = c.dataset.prefijo || "";
+                        c.textContent = prefijo + mm + ":" + ss;
+                    }
+                });
+            }, 1000);
+        }
+
+        // Llamamos la función para que el cronómetro empiece a correr.
+        cronometroPantalla();
+    </script>
+
 </body>
 </html>

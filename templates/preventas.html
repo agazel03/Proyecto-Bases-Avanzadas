@@ -34,7 +34,11 @@ RESTRICCIONES:
                     <span class="etiqueta cat-{{ p.categoria|lower }}">{{ p.categoria }}</span>
                     <h3>{{ p.nombre }}</h3>                                 <!-- Nombre del evento -->
                     <p>{{ p.disponibles }} entradas disponibles</p>         <!-- Dato de Redis -->
-                    <p class="tiempo">Vence en {{ p.minutos }} minutos</p>  <!-- Dato de Redis (TTL) -->
+                    <!-- Cronómetro (tiempo restante = TTL de Redis).
+                         data-segundos -> segundos que quedan, según Redis.
+                         data-prefijo  -> texto que va antes del tiempo.
+                         La función cronometroPantalla() de base.html lo baja cada segundo. -->
+                    <p class="tiempo"><span class="cronometro" data-segundos="{{ p.segundos_restantes }}" data-prefijo="Vence en ">Vence en {{ p.tiempo_texto }}</span></p>
                     <!-- Botón que lleva a obtener una entrada de este evento (F4) -->
                     <a class="boton" href="{{ url_for('obtener_entrada') }}">Obtener entrada</a>
                 </div>
