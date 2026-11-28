@@ -40,7 +40,8 @@ RESTRICCIONES:
                 <td>{{ p.nombre }}</td>
                 <td>{{ p.categoria }}</td>
                 <td>{{ p.disponibles }}</td>
-                <td>{{ p.tiempo_texto }}</td>
+                <!-- Cronómetro: mismo funcionamiento que en la página principal, sin prefijo -->
+                <td><span class="cronometro" data-segundos="{{ p.segundos_restantes }}">{{ p.tiempo_texto }}</span></td>
             </tr>
             {% endfor %}
         </table>
