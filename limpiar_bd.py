@@ -49,7 +49,7 @@ def limpiar_bases():
         print(f"Mongo: {borrados_eventos} eventos y {borrados_entradas} entradas borrados")
     except Exception as error:
         # Si Mongo no responde, avisamos y seguimos.
-        print("No se pudo limpiar MongoDB:", error)
+        print("sNo se pudo limpiar MongoDB:", error)
 
     try:
         # --- Limpiar Redis ---
