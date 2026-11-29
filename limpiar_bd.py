@@ -46,20 +46,20 @@ def limpiar_bases():
         borrados_eventos = coleccion_eventos.delete_many({}).deleted_count
         borrados_entradas = coleccion_entradas.delete_many({}).deleted_count
         # Mostramos cuántos documentos se borraron de cada colección.
-        print(f"🧹 Mongo: {borrados_eventos} eventos y {borrados_entradas} entradas borrados")
+        print(f"Mongo: {borrados_eventos} eventos y {borrados_entradas} entradas borrados")
     except Exception as error:
         # Si Mongo no responde, avisamos y seguimos.
-        print("✘ No se pudo limpiar MongoDB:", error)
+        print("No se pudo limpiar MongoDB:", error)
 
     try:
         # --- Limpiar Redis ---
         # flushdb() borra todas las llaves de Redis (las preventas abiertas).
         cliente_redis.flushdb()
         # Confirmamos en la terminal.
-        print("🧹 Redis: todas las preventas borradas")
+        print("Redis: todas las preventas borradas")
     except Exception as error:
         # Si Redis no responde, avisamos y seguimos.
-        print("✘ No se pudo limpiar Redis:", error)
+        print("No se pudo limpiar Redis:", error)
 
 
 # ---------------------------------------------------------------------
