@@ -26,7 +26,7 @@ RESTRICCIONES:
          action  -> a qué dirección se envía (la misma ruta /carga)
          method  -> POST, porque estamos ENVIANDO datos
          enctype -> necesario para enviar archivos -->
-    <form action="{{ url_for('carga_inicial') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ url_for('paginaCarga') }}" method="POST" enctype="multipart/form-data">
         <label for="archivo">Archivo de eventos (.json)</label>   <!-- Texto del campo -->
         <!-- Campo para escoger el archivo. name="archivo" es el nombre que lee Python. -->
         <input type="file" id="archivo" name="archivo" accept=".json" required>

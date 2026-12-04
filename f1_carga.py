@@ -24,7 +24,7 @@
 import json
 
 # Importamos la colección "eventos" desde db.py (ahí está la conexión).
-from db import coleccion_eventos
+from db import coleccionEventos
 
 # BulkWriteError es el error que da MongoDB cuando, al guardar varios
 # documentos de una vez, alguno falla (por ejemplo, un id repetido).
@@ -32,10 +32,10 @@ from pymongo.errors import BulkWriteError
 
 
 # Campos que TODO evento debe traer. Si falta alguno, el archivo se rechaza.
-CAMPOS_OBLIGATORIOS = ["id", "nombre", "categoria", "precio"]
+camposObligatorios = ["id", "nombre", "categoria", "precio"]
 
 
-def validar_eventos(contenido):
+def validarEventos(contenido):
     """
     QUÉ HACE:
         Convierte el texto del archivo en una lista de eventos y revisa
@@ -65,7 +65,7 @@ def validar_eventos(contenido):
         raise ValueError("El archivo debe contener una lista con al menos un evento.")
 
     # Aquí iremos guardando los ids que ya vimos, para detectar repetidos.
-    ids_vistos = set()   # un "set" es una colección sin elementos repetidos
+    idsVistos = set()   # un "set" es una colección sin elementos repetidos
 
     # enumerate() recorre la lista y además nos da el número de posición (empezando en 1).
     for posicion, evento in enumerate(eventos, start=1):
@@ -75,7 +75,7 @@ def validar_eventos(contenido):
             raise ValueError(f"El elemento #{posicion} no es un evento válido.")
 
         # Revisamos que el evento tenga cada uno de los campos obligatorios.
-        for campo in CAMPOS_OBLIGATORIOS:
+        for campo in camposObligatorios:
             if campo not in evento:
                 raise ValueError(f"Al evento #{posicion} le falta el campo '{campo}'.")
 
@@ -86,16 +86,16 @@ def validar_eventos(contenido):
             raise ValueError(f"El precio del evento '{evento['id']}' no es un número.")
 
         # Si el id ya apareció antes en este mismo archivo, es un error.
-        if evento["id"] in ids_vistos:
+        if evento["id"] in idsVistos:
             raise ValueError(f"El id '{evento['id']}' está repetido en el archivo.")
         # Si no estaba, lo agregamos a los ids vistos.
-        ids_vistos.add(evento["id"])
+        idsVistos.add(evento["id"])
 
     # Si pasó todas las revisiones, devolvemos la lista de eventos.
     return eventos
 
 
-def cargar_eventos(contenido):
+def guardarEventos(contenido):
     """
     QUÉ HACE:
         Valida el archivo y guarda sus eventos en MongoDB.
@@ -104,23 +104,23 @@ def cargar_eventos(contenido):
     SALIDAS:
         Un número entero: cuántos eventos se guardaron.
     RESTRICCIONES:
-        - Lanza ValueError si el archivo no es válido (ver validar_eventos).
+        - Lanza ValueError si el archivo no es válido (ver validarEventos).
         - Lanza ValueError si algún id ya existe en MongoDB; en ese caso
           los eventos nuevos sí se guardan y los repetidos se omiten.
         - Mongo debe estar encendido.
     """
     # Paso 1: revisar el archivo (si algo está mal, aquí se detiene con ValueError).
-    eventos = validar_eventos(contenido)
+    eventos = validarEventos(contenido)
 
     # Paso 2: crear un ÍNDICE ÚNICO sobre el campo "id".
     # Así MongoDB mismo impide guardar dos eventos con el mismo id.
     # Si el índice ya existe, esta línea no hace nada.
-    coleccion_eventos.create_index("id", unique=True)
+    coleccionEventos.create_index("id", unique=True)
 
     try:
         # Paso 3: guardar todos los eventos de una sola vez.
         # ordered=False: si uno falla (id repetido), igual intenta guardar los demás.
-        resultado = coleccion_eventos.insert_many(eventos, ordered=False)
+        resultado = coleccionEventos.insert_many(eventos, ordered=False)
         # inserted_ids es la lista de documentos guardados; len() cuenta cuántos son.
         return len(resultado.inserted_ids)
 

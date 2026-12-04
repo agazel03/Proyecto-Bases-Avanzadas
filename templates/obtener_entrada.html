@@ -6,7 +6,7 @@ El cliente escribe su nombre, escoge una de las preventas abiertas
 y obtiene una entrada.
 
 ENTRADAS:  "preventas" -> lista enviada desde app.py; cada una con
-                          id, nombre y categoria (de obtenerPreventasAbiertas).
+                          id, nombre y categoria (de listarPreventas).
            "cliente"   -> nombre del cliente, para dejarlo escrito
                           después de enviar el formulario.
 SALIDAS:   envía "cliente" y "evento" a /obtener-entrada (POST).
@@ -41,7 +41,7 @@ RESTRICCIONES:
                 <td>{{ p.categoria }}</td>
                 <td>{{ p.disponibles }}</td>
                 <!-- Cronómetro: mismo funcionamiento que en la página principal, sin prefijo -->
-                <td><span class="cronometro" data-segundos="{{ p.segundos_restantes }}">{{ p.tiempo_texto }}</span></td>
+                <td><span class="cronometro" data-segundos="{{ p.segundosRestantes }}">{{ p.tiempoTexto }}</span></td>
             </tr>
             {% endfor %}
         </table>
@@ -49,12 +49,12 @@ RESTRICCIONES:
 
         <h2>Escoja su entrada</h2>
         <!-- Formulario que envía los datos a la misma ruta con POST -->
-        <form action="{{ url_for('obtener_entrada') }}" method="POST">
+        <form action="{{ url_for('paginaObtenerEntrada') }}" method="POST">
 
             <label for="cliente">Nombre del cliente</label>   <!-- Texto del campo -->
             <!-- Campo de texto para el nombre. name="cliente" es el nombre que lee Python.
                  value="{{ cliente }}" deja escrito el nombre que se usó la vez anterior.
-                 maxlength="60" coincide con LARGO_MAXIMO_NOMBRE de f4_obtener_entrada.py -->
+                 maxlength="60" coincide con largoMaximoNombre de f4_obtener_entrada.py -->
             <input type="text" id="cliente" name="cliente" value="{{ cliente }}"
                    maxlength="60" placeholder="Ana Mora" required>
 

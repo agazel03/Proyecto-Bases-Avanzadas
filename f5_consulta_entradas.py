@@ -8,19 +8,19 @@
 # Aquí solo está la LÓGICA. La parte web está en app.py (ruta "/consulta").
 #
 # ENTRADAS:  ninguna (lee de MongoDB).
-# SALIDAS:   lista de filas {categoria, total_entradas, clientes_distintos}.
+# SALIDAS:   lista de filas {categoria, totalEntradas, clientesDistintos}.
 # RESTRICCIONES:
 #   - Un cliente con varias entradas de una misma categoría cuenta UNA sola
 #     vez como cliente, pero todas sus entradas suman al total.
 #   - Se listan también las categorías del catálogo que no tienen entradas (con 0).
-#   - Usa los campos "categoria" y "cliente_clave" de cada documento de
+#   - Usa los campos "categoria" y "nombreClienteMinusc" de cada documento de
 #     "entradas" (los guarda f4_obtener_entrada.py).
 # =====================================================================
 
-from db import coleccion_eventos, coleccion_entradas
+from db import coleccionEventos, coleccionEntradas
 
 
-def consultar_por_categoria(entradas=coleccion_entradas, eventos=coleccion_eventos):
+def contarPorCategoria(entradas=coleccionEntradas, eventos=coleccionEventos):
     """
     QUÉ HACE:
         Calcula, con una agregación de MongoDB, las entradas y los clientes
@@ -30,25 +30,25 @@ def consultar_por_categoria(entradas=coleccion_entradas, eventos=coleccion_event
         eventos  -> colección "eventos"  (por defecto la de db.py).
     SALIDAS:
         Lista ordenada por categoría, p. ej.
-        [{"categoria": "Deportes", "total_entradas": 3, "clientes_distintos": 2}, ...]
+        [{"categoria": "Deportes", "totalEntradas": 3, "clientesDistintos": 2}, ...]
     RESTRICCIONES:
         Ver el encabezado del archivo.
     """
     # Agregación en dos pasos (pipeline):
     pipeline = [
         # Paso 1: agrupar por (categoría, cliente) y contar cuántas entradas tiene
-        # cada cliente en esa categoría. Se usa "cliente_clave" (el nombre en minúscula
+        # cada cliente en esa categoría. Se usa "nombreClienteMinusc" (el nombre en minúscula
         # que guarda F4), así "Ana" y "ana" cuentan como la misma persona.
         {"$group": {
-            "_id": {"categoria": "$categoria", "cliente": "$cliente_clave"},
+            "_id": {"categoria": "$categoria", "cliente": "$nombreClienteMinusc"},
             "entradas": {"$sum": 1},
         }},
         # Paso 2: agrupar por categoría. Sumamos las entradas y, como cada grupo
         # del paso 1 es UN cliente, contar los grupos = clientes distintos.
         {"$group": {
             "_id": "$_id.categoria",
-            "total_entradas": {"$sum": "$entradas"},
-            "clientes_distintos": {"$sum": 1},
+            "totalEntradas": {"$sum": "$entradas"},
+            "clientesDistintos": {"$sum": 1},
         }},
     ]
     resumen = {doc["_id"]: doc for doc in entradas.aggregate(pipeline)}
@@ -59,8 +59,8 @@ def consultar_por_categoria(entradas=coleccion_entradas, eventos=coleccion_event
     return [
         {
             "categoria": cat,
-            "total_entradas": resumen.get(cat, {}).get("total_entradas", 0),
-            "clientes_distintos": resumen.get(cat, {}).get("clientes_distintos", 0),
+            "totalEntradas": resumen.get(cat, {}).get("totalEntradas", 0),
+            "clientesDistintos": resumen.get(cat, {}).get("clientesDistintos", 0),
         }
         for cat in sorted(categorias)
     ]

@@ -37,19 +37,19 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 # os nos deja leer variables del sistema (se usa al final, al encender la app).
 import os
 
-from db import probar_conexiones
+from db import probarConexiones
 
 # Funcion que vacia Mongo y Redis (al iniciar y al cerrar el programa).
-from limpiar_bd import limpiar_bases
+from limpiar_bd import limpiarBases
 
 # Importamos la logica de cada funcionalidad (cada una vive en su propio archivo).
-from f1_carga import cargar_eventos                            # F1 (Paz)
-from f2_abrir_preventa import obtener_catalogo, abrir_preventa as abrir_preventa_redis  # F2 (Paz)
-from f3_preventas_abiertas import obtener_preventas_abiertas   # F3 (Rachel)
-from f5_consulta_entradas import consultar_por_categoria      # F5 (Rachel)
-from f4_obtener_entrada import  obtenerPreventasAbiertas , obtenerEntrada as obtener_entrada_bd  # F4 (Angel)
-# Nota: a la funcion de F2 le ponemos otro nombre ("abrir_preventa_redis")
-# para que no se confunda con la ruta abrir_preventa() de mas abajo.
+from f1_carga import guardarEventos                            # F1 (Paz)
+from f2_abrir_preventa import traerCatalogo, crearPreventa  # F2 (Paz)
+from f3_preventas_abiertas import buscarPreventasAbiertas   # F3 (Rachel)
+from f5_consulta_entradas import contarPorCategoria      # F5 (Rachel)
+from f4_obtener_entrada import  listarPreventas , obtenerEntrada  # F4 (Angel)
+# Nota: la logica de F2 se llama crearPreventa() y la ruta paginaAbrirPreventa(),
+# asi no se confunden: las rutas de app.py empiezan con "pagina".
 
 
 # Creamos la aplicacion web. __name__ le dice a Flask donde esta este
@@ -67,7 +67,7 @@ app.secret_key = "proyecto1-bd-avanzadas"
 # Lee las preventas abiertas con la logica de F3 (Redis + Mongo).
 # La usan la pagina principal y la pagina de obtener entrada.
 # ---------------------------------------------------------------------
-def preventas_vigentes():
+def traerPreventasVigentes():
     """
     QUE HACE:
         Devuelve la lista de preventas vigentes (la misma de F3).
@@ -75,13 +75,13 @@ def preventas_vigentes():
         Ninguna.
     SALIDAS:
         Lista de diccionarios (id, nombre, categoria, disponibles,
-        minutos, tiempo_texto...). Si Redis o Mongo no responden,
+        minutos, tiempoTexto...). Si Redis o Mongo no responden,
         devuelve [] para que la pagina no se rompa.
     RESTRICCIONES:
         Redis y Mongo deben estar encendidos.
     """
     try:
-        return obtener_preventas_abiertas()
+        return buscarPreventasAbiertas()
     except Exception as error:
         print("No se pudieron leer las preventas:", error)
         return []
@@ -97,7 +97,7 @@ def preventas_vigentes():
 
 # F3 - Preventas abiertas = PaGINA PRINCIPAL (duena: Rachel)
 @app.route("/")                      # "/" es la direccion principal: http://localhost:5000/
-def preventas_abiertas():
+def paginaPreventas():
     """
     QUe HACE (F3):
         Muestra la pagina principal con las preventas vigentes.
@@ -113,7 +113,7 @@ def preventas_abiertas():
         - Si Redis o Mongo estan apagados, se muestra la lista vacia.
     """
     # La lista sale de f3_preventas_abiertas.py (Redis + Mongo).
-    preventas = preventas_vigentes()
+    preventas = traerPreventasVigentes()
     # Mostramos preventas.html y le pasamos la lista de preventas.
     return render_template("preventas.html", preventas=preventas)
 
@@ -123,7 +123,7 @@ def preventas_abiertas():
 #   GET  -> cuando la persona ENTRA a la pagina (se muestra el formulario).
 #   POST -> cuando la persona ENViA el formulario (se procesa el archivo).
 @app.route("/carga", methods=["GET", "POST"])
-def carga_inicial():
+def paginaCarga():
     """
     QUE HACE (F1):
         Muestra el formulario para escoger el archivo JSON y, al enviarlo,
@@ -152,8 +152,8 @@ def carga_inicial():
         else:
             try:
                 # archivo.read() lee todo el contenido del archivo (en bytes)
-                # y cargar_eventos() lo valida y lo guarda en MongoDB.
-                cantidad = cargar_eventos(archivo.read())
+                # y guardarEventos() lo valida y lo guarda en MongoDB.
+                cantidad = guardarEventos(archivo.read())
                 # Si todo salio bien, mensaje verde de exito.
                 flash(f"Carga completada: se guardaron {cantidad} eventos en MongoDB.", "exito")
             except ValueError as error:
@@ -162,7 +162,7 @@ def carga_inicial():
 
         # redirect: volvemos a cargar la pagina con GET. Asi, si la persona
         # refresca (F5), el archivo no se vuelve a enviar por accidente.
-        return redirect(url_for("carga_inicial"))
+        return redirect(url_for("paginaCarga"))
 
     # Si solo entro a la pagina (GET), mostramos el formulario.
     return render_template("carga.html")
@@ -170,7 +170,7 @@ def carga_inicial():
 
 # F2 - Abrir una preventa (duena: Paz)
 @app.route("/abrir-preventa", methods=["GET", "POST"])
-def abrir_preventa():
+def paginaAbrirPreventa():
     """
     QUe HACE (F2):
         Muestra el catalogo para escoger un evento y el formulario de
@@ -189,7 +189,7 @@ def abrir_preventa():
     if request.method == "POST":
         try:
             # request.form trae los textos del formulario, por el nombre de cada campo.
-            datos = abrir_preventa_redis(
+            datos = crearPreventa(
                 request.form.get("evento"),     # id del evento escogido
                 request.form.get("cantidad"),   # cantidad de entradas
                 request.form.get("minutos"),    # duracion en minutos
@@ -205,16 +205,16 @@ def abrir_preventa():
             flash(str(error), "error")
 
         # Volvemos a la misma pagina con GET (igual que en F1).
-        return redirect(url_for("abrir_preventa"))
+        return redirect(url_for("paginaAbrirPreventa"))
 
     # Si solo entro a la pagina (GET), traemos el catalogo de Mongo y lo mostramos.
-    catalogo = obtener_catalogo()
+    catalogo = traerCatalogo()
     return render_template("abrir_preventa.html", catalogo=catalogo)
 
 
 # F4 - Obtener una entrada (dueno: Angel)
 @app.route("/obtener-entrada", methods=["GET", "POST"])       # direccion: http://localhost:5000/obtener-entrada
-def obtener_entrada():
+def paginaObtenerEntrada():
     """
     QUE HACE (F4):
         Muestra el formulario donde el cliente escribe su nombre y escoge
@@ -237,7 +237,7 @@ def obtener_entrada():
         cliente = request.form.get("cliente", "")
         try:
             # Intentamos entregar la entrada (descuenta en Redis y guarda en Mongo).
-            datos = obtener_entrada_bd(cliente, request.form.get("evento"))
+            datos = obtenerEntrada(cliente, request.form.get("evento"))
             # Mensaje verde con el codigo y las entradas que le quedan a la preventa.
             flash(
                 f"Entrada obtenida: {datos['cliente']} recibio el codigo {datos['codigo']} "
@@ -250,12 +250,12 @@ def obtener_entrada():
             flash(str(error), "error")
 
         # Volvemos con GET (igual que en F1 y F2), dejando el nombre escrito.
-        return redirect(url_for("obtener_entrada", cliente=cliente.strip()))
+        return redirect(url_for("paginaObtenerEntrada", cliente=cliente.strip()))
 
     # Si solo entro a la pagina (GET), traemos las preventas abiertas y la mostramos.
     # Usamos la lista de F3 porque trae ademas las entradas disponibles y el tiempo
     # restante, que se muestran en la tabla de la pagina. Sigue incluyendo id, nombre y categoria.
-    preventas = preventas_vigentes()
+    preventas = traerPreventasVigentes()
     return render_template(
         "obtener_entrada.html",
         preventas=preventas,
@@ -264,7 +264,7 @@ def obtener_entrada():
 
 # F5 - Consultar entradas por categoria (duena: Rachel)
 @app.route("/consulta")              # direccion: http://localhost:5000/consulta
-def consultar_entradas():
+def paginaConsulta():
     """
     QUE HACE (F5):
         Muestra, por categoria, el total de entradas obtenidas y la
@@ -273,7 +273,7 @@ def consultar_entradas():
         Ninguna.
     SALIDAS:
         La pagina consulta.html con la lista "filas"; cada fila trae:
-        categoria, total_entradas y clientes_distintos.
+        categoria, totalEntradas y clientesDistintos.
     RESTRICCIONES:
         - Un cliente con varias entradas en la misma categoria cuenta una sola vez.
         - Los resultados se ven en la interfaz, nunca en JSON.
@@ -281,7 +281,7 @@ def consultar_entradas():
     """
     try:
         # La logica (agregacion de MongoDB) esta en f5_consulta_entradas.py.
-        filas = consultar_por_categoria()
+        filas = contarPorCategoria()
     except Exception as error:
         flash(f"No se pudo consultar las entradas: {error}", "error")
         filas = []
@@ -294,19 +294,19 @@ def consultar_entradas():
 # ---------------------------------------------------------------------
 if __name__ == "__main__":
     # Antes de encender, revisamos en la terminal si Mongo y Redis responden.
-    probar_conexiones()
+    probarConexiones()
 
     # ¿Este es el proceso PRINCIPAL o un reinicio automatico del modo debug?
     # En modo debug, al guardar un archivo la app se reinicia sola y vuelve a
     # ejecutar este bloque. Flask marca esos reinicios poniendo la variable
     # WERKZEUG_RUN_MAIN en "true". Solo limpiamos en el proceso principal,
     # para NO borrar la base cada vez que se guarda un archivo.
-    es_proceso_principal = os.environ.get("WERKZEUG_RUN_MAIN") != "true"
+    esProcesoPrincipal = os.environ.get("WERKZEUG_RUN_MAIN") != "true"
 
     # LIMPIEZA AL INICIAR: por si la vez anterior el programa no se cerro bien
     # (por ejemplo, si se cerro VS Code o la terminal con la X).
-    if es_proceso_principal:
-        limpiar_bases()
+    if esProcesoPrincipal:
+        limpiarBases()
 
     try:
         # Encendemos el servidor web. La app se queda corriendo aqui
@@ -320,6 +320,6 @@ if __name__ == "__main__":
         # termina, por ejemplo al presionar Ctrl+C en la terminal de VS Code.
         # OJO: no se ejecuta si el programa se mata a la fuerza (cerrar la
         # terminal con la X o apagar la compu); para eso esta la limpieza al iniciar.
-        if es_proceso_principal:
+        if esProcesoPrincipal:
             print("\nCerrando el programa...")
-            limpiar_bases()
+            limpiarBases()

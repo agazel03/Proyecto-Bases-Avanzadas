@@ -38,9 +38,9 @@ RESTRICCIONES:
                          data-segundos -> segundos que quedan, según Redis.
                          data-prefijo  -> texto que va antes del tiempo.
                          La función cronometroPantalla() de base.html lo baja cada segundo. -->
-                    <p class="tiempo"><span class="cronometro" data-segundos="{{ p.segundos_restantes }}" data-prefijo="Vence en ">Vence en {{ p.tiempo_texto }}</span></p>
+                    <p class="tiempo"><span class="cronometro" data-segundos="{{ p.segundosRestantes }}" data-prefijo="Vence en ">Vence en {{ p.tiempoTexto }}</span></p>
                     <!-- Botón que lleva a obtener una entrada de este evento (F4) -->
-                    <a class="boton" href="{{ url_for('obtener_entrada') }}">Obtener entrada</a>
+                    <a class="boton" href="{{ url_for('paginaObtenerEntrada') }}">Obtener entrada</a>
                 </div>
             {% endfor %}                 <!-- Fin del recorrido -->
         </div>

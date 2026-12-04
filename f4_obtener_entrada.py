@@ -21,14 +21,14 @@ from datetime import datetime
 from pymongo.errors import DuplicateKeyError
 
 # Colecciones de Mongo, conexión a Redis y prefijo de llaves, todo desde db.py.
-from db import coleccion_eventos, coleccion_entradas, cliente_redis, PREFIJO_PREVENTA
+from db import coleccionEventos, coleccionEntradas, conexionRedis, prefijoPreventa
 
 
 # Largo máximo permitido para el nombre del cliente.
-LARGO_MAXIMO_NOMBRE = 60
+largoMaximoNombre = 60
 
 # Cuántas veces reintentamos guardar si dos entradas generan el mismo código a la vez.
-INTENTOS_GUARDADO = 5
+intentosGuardado = 5
 
 
 # ---------------------------------------------------------------------
@@ -42,7 +42,7 @@ INTENTOS_GUARDADO = 5
 #            -2 si ya no quedan entradas (valor en 0),
 #            o las entradas que quedan después de descontar (0 o más).
 
-LUA_DESCONTAR = """
+scriptDescontar = """
 local disponibles = redis.call('GET', KEYS[1])
 if not disponibles then return -1 end
 if tonumber(disponibles) <= 0 then return -2 end
@@ -51,7 +51,7 @@ return redis.call('DECR', KEYS[1])
 
 # DEVOLVER: suma 1 de vuelta (se usa si falló el guardado en Mongo).
 #   Solo suma si la llave todavía existe, para no resucitar una preventa vencida.
-LUA_DEVOLVER = """
+scriptDevolver = """
 if redis.call('EXISTS', KEYS[1]) == 1 then
     return redis.call('INCR', KEYS[1])
 end
@@ -59,11 +59,11 @@ return -1
 """
 
 # register_script() prepara cada script para llamarlo como una función normal.
-descontar_entrada_redis = cliente_redis.register_script(LUA_DESCONTAR)
-devolver_entrada_redis = cliente_redis.register_script(LUA_DEVOLVER)
+descontarEntrada = conexionRedis.register_script(scriptDescontar)
+devolverEntrada = conexionRedis.register_script(scriptDevolver)
 
 
-def obtenerPreventasAbiertas():
+def listarPreventas():
     """
     QUÉ HACE:
         Trae las preventas abiertas para mostrarlas en la lista donde el
@@ -80,25 +80,25 @@ def obtenerPreventasAbiertas():
         - Redis y Mongo deben estar encendidos.
     """
     # Aquí guardamos los ids de los eventos que tienen preventa abierta.
-    ids_abiertos = []
+    idsAbiertos = []
 
     # scan_iter recorre las llaves que empiezan con "preventa:" sin bloquear Redis.
-    for llave in cliente_redis.scan_iter(match=PREFIJO_PREVENTA + "*"):
+    for llave in conexionRedis.scan_iter(match=prefijoPreventa + "*"):
         # El valor es la cantidad de entradas disponibles (texto, o None si venció justo ahora).
-        disponibles = cliente_redis.get(llave)
+        disponibles = conexionRedis.get(llave)
         # Solo cuentan las que existen y todavía tienen entradas.
         if disponibles is not None and int(disponibles) > 0:
             # Quitamos el prefijo para quedarnos con el id del evento (ej. "E001").
-            ids_abiertos.append(llave[len(PREFIJO_PREVENTA):])
+            idsAbiertos.append(llave[len(prefijoPreventa):])
 
     # Si no hay ninguna, no hace falta consultar Mongo.
-    if not ids_abiertos:
+    if not idsAbiertos:
         return []
 
     # Buscamos en Mongo el nombre y la categoría de esos eventos.
     # {"$in": [...]} significa "cuyo id esté dentro de esta lista".
-    cursor = coleccion_eventos.find(
-        {"id": {"$in": ids_abiertos}},
+    cursor = coleccionEventos.find(
+        {"id": {"$in": idsAbiertos}},
         {"_id": 0, "id": 1, "nombre": 1, "categoria": 1}
     )
     # Ordenamos: primero por categoría y después por nombre.
@@ -114,26 +114,26 @@ def limpiarNombre(nombre):
     SALIDAS:
         El nombre limpio, por ejemplo "  Ana   Mora " -> "Ana Mora".
     RESTRICCIONES:
-        Lanza ValueError si está vacío o pasa de LARGO_MAXIMO_NOMBRE letras.
+        Lanza ValueError si está vacío o pasa de largoMaximoNombre letras.
     """
     # " ".join(texto.split()) quita espacios al inicio/final y deja un solo espacio entre palabras.
     limpio = " ".join((nombre or "").split())
 
     if not limpio:
         raise ValueError("Debe escribir el nombre del cliente.")
-    if len(limpio) > LARGO_MAXIMO_NOMBRE:
-        raise ValueError(f"El nombre no puede tener más de {LARGO_MAXIMO_NOMBRE} caracteres.")
+    if len(limpio) > largoMaximoNombre:
+        raise ValueError(f"El nombre no puede tener más de {largoMaximoNombre} caracteres.")
     return limpio
 
 
-def obtenerEntrada(nombre_cliente, id_evento):
+def obtenerEntrada(nombreCliente, idEvento):
     """
     QUÉ HACE:
         Entrega una entrada de la preventa de un evento: valida, descuenta
         1 en Redis y registra la entrada en MongoDB.
     ENTRADAS:
-        nombre_cliente -> el nombre que escribió el cliente.
-        id_evento      -> el id del evento escogido (ej. "E001").
+        nombreCliente -> el nombre que escribió el cliente.
+        idEvento      -> el id del evento escogido (ej. "E001").
     SALIDAS:
         Un diccionario con: codigo, cliente, nombre (del evento), categoria
         y disponibles (cuántas entradas le quedan a la preventa).
@@ -146,39 +146,39 @@ def obtenerEntrada(nombre_cliente, id_evento):
           - ya no quedan entradas disponibles.
     """
     # Paso 1: revisar los datos que llegaron del formulario.
-    cliente = limpiarNombre(nombre_cliente)
-    if not id_evento:
+    cliente = limpiarNombre(nombreCliente)
+    if not idEvento:
         raise ValueError("Debe seleccionar un evento.")
 
-    # "cliente_clave" es el nombre en minúscula: así "Ana" y "ana" son la misma persona.
-    cliente_clave = cliente.casefold()
+    # "nombreClienteMinusc" es el nombre en minúscula: así "Ana" y "ana" son la misma persona.
+    nombreClienteMinusc = cliente.casefold()
 
     # Paso 2: buscar el evento en el catálogo de Mongo (de ahí salen el nombre y la categoría).
-    evento = coleccion_eventos.find_one({"id": id_evento}, {"_id": 0})
+    evento = coleccionEventos.find_one({"id": idEvento}, {"_id": 0})
     if evento is None:
         raise ValueError("El evento seleccionado no existe en el catálogo.")
 
     # Paso 3: crear los ÍNDICES ÚNICOS (si ya existen, no hace nada).
-    #   - (cliente_clave, evento_id): Mongo mismo impide dos entradas del mismo cliente al mismo evento.
+    #   - (nombreClienteMinusc, idEvento): Mongo mismo impide dos entradas del mismo cliente al mismo evento.
     #   - codigo: Mongo mismo impide dos entradas con el mismo código.
-    coleccion_entradas.create_index([("cliente_clave", 1), ("evento_id", 1)], unique=True)
-    coleccion_entradas.create_index("codigo", unique=True)
+    coleccionEntradas.create_index([("nombreClienteMinusc", 1), ("idEvento", 1)], unique=True)
+    coleccionEntradas.create_index("codigo", unique=True)
 
     # La llave de Redis de esta preventa, por ejemplo "preventa:E001".
-    llave = PREFIJO_PREVENTA + id_evento
+    llave = prefijoPreventa + idEvento
 
     # VALIDACIÓN 1: ¿la preventa venció?
     # Cuando el TTL llega a cero Redis borra la llave, así que si no existe, ya venció.
-    if not cliente_redis.exists(llave):
+    if not conexionRedis.exists(llave):
         raise ValueError(f"La preventa de '{evento['nombre']}' ya venció.")
 
     # VALIDACIÓN 2: ¿el cliente ya tiene una entrada de este evento?
-    if clienteTieneEntrada(cliente_clave, id_evento):
+    if clienteTieneEntrada(nombreClienteMinusc, idEvento):
         raise ValueError("Cliente ya tiene una entrada de este evento.")
 
     # VALIDACIÓN 3: ¿quedan entradas? Se descuenta en Redis de forma atómica.
     # El script devuelve -1 (venció justo ahora), -2 (agotadas) o lo que queda.
-    disponibles = int(descontar_entrada_redis(keys=[llave]))
+    disponibles = int(descontarEntrada(keys=[llave]))
     if disponibles == -1:
         raise ValueError(f"La preventa de '{evento['nombre']}' ya venció.")
     if disponibles == -2:
@@ -187,9 +187,9 @@ def obtenerEntrada(nombre_cliente, id_evento):
     # Paso 4: guardar la entrada en Mongo.
     # Si algo sale mal aquí, devolvemos la entrada a Redis para no perderla.
     try:
-        codigo = guardarEntrada(cliente, cliente_clave, evento)
+        codigo = guardarEntrada(cliente, nombreClienteMinusc, evento)
     except Exception:
-        devolver_entrada_redis(keys=[llave])
+        devolverEntrada(keys=[llave])
         raise
 
     # Paso 5: devolvemos los datos para el mensaje de éxito.
@@ -202,31 +202,31 @@ def obtenerEntrada(nombre_cliente, id_evento):
     }
 
 
-def clienteTieneEntrada(cliente_clave, id_evento):
+def clienteTieneEntrada(nombreClienteMinusc, idEvento):
     """
     QUÉ HACE:
         Revisa en Mongo si el cliente ya tiene una entrada de ese evento.
     ENTRADAS:
-        cliente_clave -> nombre del cliente en minúscula.
-        id_evento     -> id del evento.
+        nombreClienteMinusc -> nombre del cliente en minúscula.
+        idEvento     -> id del evento.
     SALIDAS:
         True si ya tiene entrada, False si no.
     RESTRICCIONES:
         Ninguna.
     """
     # find_one devuelve el documento o None; "is not None" lo convierte en True/False.
-    return coleccion_entradas.find_one(
-        {"cliente_clave": cliente_clave, "evento_id": id_evento}, {"_id": 1}
+    return coleccionEntradas.find_one(
+        {"nombreClienteMinusc": nombreClienteMinusc, "idEvento": idEvento}, {"_id": 1}
     ) is not None
 
 
-def guardarEntrada(cliente, cliente_clave, evento):
+def guardarEntrada(cliente, nombreClienteMinusc, evento):
     """
     QUÉ HACE:
         Genera el código único y guarda la entrada en la colección "entradas".
     ENTRADAS:
         cliente: nombre del cliente (limpio).
-        cliente_clave: nombre del cliente en minúscula.
+        nombreClienteMinusc: nombre del cliente en minúscula.
         evento: el documento del evento (de Mongo).
     SALIDAS:
         El código generado, con la forma <id del evento>-<número de 4 cifras>,
@@ -235,19 +235,19 @@ def guardarEntrada(cliente, cliente_clave, evento):
         Lanza ValueError si el cliente ya tenía entrada (por si dos clics
         llegaron a la vez) o si no se logró generar un código único.
     """
-    id_evento = evento["id"]
+    idEvento = evento["id"]
     # usa _ por ser el identificador de _id en Mongo, aunque no lo guardamos en la entrada.
-    for _ in range(INTENTOS_GUARDADO):
+    for _ in range(intentosGuardado):
         # El número de la entrada es: cuántas lleva ese evento + 1.
-        numero = coleccion_entradas.count_documents({"evento_id": id_evento}) + 1
-        codigo = f"{id_evento}-{numero:04d}"
+        numero = coleccionEntradas.count_documents({"idEvento": idEvento}) + 1
+        codigo = f"{idEvento}-{numero:04d}"
 
         try:
-            coleccion_entradas.insert_one({
+            coleccionEntradas.insert_one({
                 "codigo": codigo,
                 "cliente": cliente,
-                "cliente_clave": cliente_clave,
-                "evento_id": id_evento,
+                "nombreClienteMinusc": nombreClienteMinusc,
+                "idEvento": idEvento,
                 "evento": evento["nombre"],
                 "categoria": evento["categoria"],
                 "fecha": datetime.now(),     # fecha y hora en que se obtuvo
@@ -256,7 +256,7 @@ def guardarEntrada(cliente, cliente_clave, evento):
         except DuplicateKeyError:
             # Pudo pasar por dos motivos: (a) el cliente ya tenía entrada (doble clic),
             # o (b) otra persona tomó ese mismo número de código justo antes.
-            if clienteTieneEntrada(cliente_clave, id_evento):
+            if clienteTieneEntrada(nombreClienteMinusc, idEvento):
                 raise ValueError("Cliente ya tiene una entrada de este evento.")
             # Si fue (b), el for vuelve a calcular el número y reintenta.
 

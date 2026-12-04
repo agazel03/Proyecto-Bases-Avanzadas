@@ -23,7 +23,7 @@ RESTRICCIONES:
 
     {% if catalogo %}                          <!-- Si hay eventos en el catálogo... -->
         <!-- Formulario que envía los datos a la misma ruta con POST -->
-        <form action="{{ url_for('abrir_preventa') }}" method="POST">
+        <form action="{{ url_for('paginaAbrirPreventa') }}" method="POST">
 
             <label for="evento">Evento</label>   <!-- Texto del campo -->
             <!-- Lista desplegable con los eventos. name="evento" es el nombre que lee Python. -->
@@ -53,7 +53,7 @@ RESTRICCIONES:
         <!-- Aviso con enlace a la carga inicial (F1) -->
         <p class="vacio">
             El catálogo está vacío. Primero haga la
-            <a href="{{ url_for('carga_inicial') }}">carga inicial de datos</a>.
+            <a href="{{ url_for('paginaCarga') }}">carga inicial de datos</a>.
         </p>
     {% endif %}
 {% endblock %}

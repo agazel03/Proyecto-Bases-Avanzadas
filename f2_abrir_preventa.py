@@ -24,10 +24,10 @@
 
 # Importamos la colección de eventos (Mongo), la conexión a Redis y el
 # prefijo de las llaves de preventas, todo desde db.py.
-from db import coleccion_eventos, cliente_redis, PREFIJO_PREVENTA
+from db import coleccionEventos, conexionRedis, prefijoPreventa
 
 
-def obtener_catalogo():
+def traerCatalogo():
     """
     QUÉ HACE:
         Trae todos los eventos del catálogo para mostrarlos en la lista
@@ -43,7 +43,7 @@ def obtener_catalogo():
     """
     # find({}, {...}) busca TODOS los eventos ({} = sin filtro) y solo trae
     # los campos marcados con 1. "_id": 0 quita el id interno de Mongo.
-    cursor = coleccion_eventos.find(
+    cursor = coleccionEventos.find(
         {},
         {"_id": 0, "id": 1, "nombre": 1, "categoria": 1, "precio": 1}
     )
@@ -53,13 +53,13 @@ def obtener_catalogo():
     return list(cursor)
 
 
-def convertir_entero_positivo(texto, nombre_campo):
+def convertirAEntero(texto, nombreCampo):
     """
     QUÉ HACE:
         Convierte lo que escribió el usuario en un número entero mayor que 0.
     ENTRADAS:
         texto        -> lo que llegó del formulario (siempre llega como texto).
-        nombre_campo -> el nombre del campo, para el mensaje de error.
+        nombreCampo -> el nombre del campo, para el mensaje de error.
     SALIDAS:
         El número entero.
     RESTRICCIONES:
@@ -70,25 +70,25 @@ def convertir_entero_positivo(texto, nombre_campo):
         # int() convierte el texto "5" en el número 5. Si es "abc" o "2.5", falla.
         numero = int(texto)
     except (TypeError, ValueError):
-        raise ValueError(f"La {nombre_campo} debe ser un número entero.")
+        raise ValueError(f"La {nombreCampo} debe ser un número entero.")
 
     # El número debe ser mayor que cero.
     if numero <= 0:
-        raise ValueError(f"La {nombre_campo} debe ser mayor que 0.")
+        raise ValueError(f"La {nombreCampo} debe ser mayor que 0.")
 
     # Si todo está bien, devolvemos el número.
     return numero
 
 
-def abrir_preventa(id_evento, texto_cantidad, texto_minutos):
+def crearPreventa(idEvento, cantidadTexto, minutosTexto):
     """
     QUÉ HACE:
         Abre la preventa de un evento: la guarda en Redis con sus
         entradas disponibles y su tiempo de vida (TTL).
     ENTRADAS:
-        id_evento      -> el id del evento escogido (ej. "E001").
-        texto_cantidad -> la cantidad de entradas, como texto del formulario.
-        texto_minutos  -> la duración en minutos, como texto del formulario.
+        idEvento      -> el id del evento escogido (ej. "E001").
+        cantidadTexto -> la cantidad de entradas, como texto del formulario.
+        minutosTexto  -> la duración en minutos, como texto del formulario.
     SALIDAS:
         Un diccionario con el evento (nombre y categoría), la cantidad y
         los minutos, para armar el mensaje de éxito.
@@ -99,28 +99,28 @@ def abrir_preventa(id_evento, texto_cantidad, texto_minutos):
           - el evento ya tiene una preventa abierta en Redis.
     """
     # Paso 1: revisar que se haya escogido un evento.
-    if not id_evento:
+    if not idEvento:
         raise ValueError("Debe seleccionar un evento.")
 
     # Paso 2: buscar el evento en el catálogo de MongoDB.
     # find_one() devuelve el primer evento con ese id, o None si no existe.
-    evento = coleccion_eventos.find_one({"id": id_evento}, {"_id": 0})
+    evento = coleccionEventos.find_one({"id": idEvento}, {"_id": 0})
     if evento is None:
         raise ValueError("El evento seleccionado no existe en el catálogo.")
 
     # Paso 3: convertir y validar la cantidad y los minutos.
-    cantidad = convertir_entero_positivo(texto_cantidad, "cantidad de entradas")
-    minutos = convertir_entero_positivo(texto_minutos, "duración en minutos")
+    cantidad = convertirAEntero(cantidadTexto, "cantidad de entradas")
+    minutos = convertirAEntero(minutosTexto, "duración en minutos")
 
     # Paso 4: armar la llave de Redis, por ejemplo "preventa:E001".
-    llave = PREFIJO_PREVENTA + id_evento
+    llave = prefijoPreventa + idEvento
 
     # Paso 5: guardar la preventa en Redis.
     #   set(llave, valor, ...) guarda el valor en esa llave.
     #   ex=minutos*60 -> TTL en SEGUNDOS: Redis la borrará sola al terminar el tiempo.
     #   nx=True       -> "solo si NO existe": si ya hay una preventa abierta
     #                    para ese evento, Redis NO la sobrescribe y devuelve None.
-    guardado = cliente_redis.set(llave, cantidad, ex=minutos * 60, nx=True)
+    guardado = conexionRedis.set(llave, cantidad, ex=minutos * 60, nx=True)
 
     # Si Redis devolvió None, es porque la llave ya existía: hay una preventa abierta.
     if not guardado:

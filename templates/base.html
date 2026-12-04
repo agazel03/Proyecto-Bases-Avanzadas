@@ -12,7 +12,7 @@ Si cambiamos algo aquí, cambia en TODAS las páginas.
 ENTRADAS:  los mensajes guardados con flash() y el contenido de cada página.
 SALIDAS:   la página completa (encabezado + contenido + pie) en el navegador.
 RESTRICCIONES:
-  - Cada enlace usa url_for('nombre_de_funcion'): si se cambia el nombre
+  - Cada enlace usa url_for('nombreDeLaFuncion'): si se cambia el nombre
     de una función en app.py, hay que cambiarlo aquí también.
   - El enlace "Administración" es solo navegación (sin usuario ni
     contraseña), porque un login sería una funcionalidad extra.
@@ -34,11 +34,11 @@ RESTRICCIONES:
     <!-- ===== 1. ENCABEZADO: lo que usa el CLIENTE ===== -->
     <header class="encabezado">
         <!-- Nombre de la app; al hacerle clic vuelve a la página principal -->
-        <a class="logo" href="{{ url_for('preventas_abiertas') }}">🎟️ Preventas de Eventos</a>
+        <a class="logo" href="{{ url_for('paginaPreventas') }}">🎟️ Preventas de Eventos</a>
         <nav class="menu">          <!-- Menú del cliente: solo sus dos funcionalidades -->
-            <!-- url_for('nombre_funcion') genera la dirección de cada ruta definida en app.py -->
-            <a href="{{ url_for('preventas_abiertas') }}">Preventas abiertas</a>
-            <a href="{{ url_for('obtener_entrada') }}">Obtener entrada</a>
+            <!-- url_for('nombreDeLaFuncion') genera la dirección de cada ruta definida en app.py -->
+            <a href="{{ url_for('paginaPreventas') }}">Preventas abiertas</a>
+            <a href="{{ url_for('paginaObtenerEntrada') }}">Obtener entrada</a>
         </nav>
     </header>
 
@@ -67,9 +67,9 @@ RESTRICCIONES:
             <div>
                 <h4>Administración</h4>
                 <!-- Enlaces a las funcionalidades del administrador -->
-                <a href="{{ url_for('carga_inicial') }}">Carga inicial de datos</a>
-                <a href="{{ url_for('abrir_preventa') }}">Abrir preventa</a>
-                <a href="{{ url_for('consultar_entradas') }}">Consultar entradas</a>
+                <a href="{{ url_for('paginaCarga') }}">Carga inicial de datos</a>
+                <a href="{{ url_for('paginaAbrirPreventa') }}">Abrir preventa</a>
+                <a href="{{ url_for('paginaConsulta') }}">Consultar entradas</a>
             </div>
 
             <!-- Columna 2: datos del curso -->
