@@ -20,8 +20,8 @@
 #   - Lo borrado NO se puede recuperar.
 # =====================================================================
 
-# Importamos las conexiones que ya están configuradas en db.py
-from db import coleccionEventos, coleccionEntradas, conexionRedis
+# Importamos las conexiones que ya están configuradas en conexionesBD.py
+from conexionesBD import coleccionEventos, coleccionEntradas, conexionRedis
 
 
 def limpiarBases():

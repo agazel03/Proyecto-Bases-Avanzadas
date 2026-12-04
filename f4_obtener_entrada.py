@@ -20,8 +20,8 @@ from datetime import datetime
 # DuplicateKeyError es el error de Mongo cuando se viola un índice único.
 from pymongo.errors import DuplicateKeyError
 
-# Colecciones de Mongo, conexión a Redis y prefijo de llaves, todo desde db.py.
-from db import coleccionEventos, coleccionEntradas, conexionRedis, prefijoPreventa
+# Colecciones de Mongo, conexión a Redis y prefijo de llaves, todo desde conexionesBD.py.
+from conexionesBD import coleccionEventos, coleccionEntradas, conexionRedis, prefijoPreventa
 
 
 # Largo máximo permitido para el nombre del cliente.

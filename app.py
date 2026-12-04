@@ -33,11 +33,11 @@
 #   - flash: guarda un mensaje (de exito o error) para mostrarlo en la pagina.
 from flask import Flask, render_template, request, redirect, url_for, flash
 
-# Importamos nuestra funcion de db.py que revisa si Mongo y Redis responden.
+# Importamos nuestra funcion de conexionesBD.py que revisa si Mongo y Redis responden.
 # os nos deja leer variables del sistema (se usa al final, al encender la app).
 import os
 
-from db import probarConexiones
+from conexionesBD import probarConexiones
 
 # Funcion que vacia Mongo y Redis (al iniciar y al cerrar el programa).
 from limpiar_bd import limpiarBases

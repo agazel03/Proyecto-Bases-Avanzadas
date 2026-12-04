@@ -17,7 +17,7 @@
 #     "entradas" (los guarda f4_obtener_entrada.py).
 # =====================================================================
 
-from db import coleccionEventos, coleccionEntradas
+from conexionesBD import coleccionEventos, coleccionEntradas
 
 
 def contarPorCategoria(entradas=coleccionEntradas, eventos=coleccionEventos):
@@ -26,8 +26,8 @@ def contarPorCategoria(entradas=coleccionEntradas, eventos=coleccionEventos):
         Calcula, con una agregación de MongoDB, las entradas y los clientes
         distintos de cada categoría.
     ENTRADAS:
-        entradas -> colección "entradas" (por defecto la de db.py).
-        eventos  -> colección "eventos"  (por defecto la de db.py).
+        entradas -> colección "entradas" (por defecto la de conexionesBD.py).
+        eventos  -> colección "eventos"  (por defecto la de conexionesBD.py).
     SALIDAS:
         Lista ordenada por categoría, p. ej.
         [{"categoria": "Deportes", "totalEntradas": 3, "clientesDistintos": 2}, ...]

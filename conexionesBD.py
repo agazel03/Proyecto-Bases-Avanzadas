@@ -1,5 +1,5 @@
 # =====================================================================
-# db.py
+# conexionesBD.py
 # ---------------------------------------------------------------------
 # Este archivo tiene UNA sola responsabilidad: conectarse a las dos
 # bases de datos del proyecto (MongoDB y Redis).

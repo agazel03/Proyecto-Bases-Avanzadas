@@ -22,8 +22,8 @@
 
 import math
 
-# Conexiones y prefijo compartidos, definidos en db.py.
-from db import coleccionEventos, conexionRedis, prefijoPreventa
+# Conexiones y prefijo compartidos, definidos en conexionesBD.py.
+from conexionesBD import coleccionEventos, conexionRedis, prefijoPreventa
 
 
 def formatearTiempo(segundos):
@@ -50,8 +50,8 @@ def buscarPreventasAbiertas(baseRedis=conexionRedis, eventos=coleccionEventos):
         Lee de Redis todas las preventas vigentes y les agrega el nombre y
         la categoría del evento desde MongoDB.
     ENTRADAS:
-        baseRedis -> conexión a Redis (por defecto la de db.py).
-        eventos   -> colección "eventos" de Mongo (por defecto la de db.py).
+        baseRedis -> conexión a Redis (por defecto la de conexionesBD.py).
+        eventos   -> colección "eventos" de Mongo (por defecto la de conexionesBD.py).
         (Los parámetros existen para poder probar con bases simuladas.)
     SALIDAS:
         Lista de diccionarios, ordenada de la que vence primero a la última:

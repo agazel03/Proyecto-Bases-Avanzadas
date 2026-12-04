@@ -23,8 +23,8 @@
 # =====================================================================
 
 # Importamos la colección de eventos (Mongo), la conexión a Redis y el
-# prefijo de las llaves de preventas, todo desde db.py.
-from db import coleccionEventos, conexionRedis, prefijoPreventa
+# prefijo de las llaves de preventas, todo desde conexionesBD.py.
+from conexionesBD import coleccionEventos, conexionRedis, prefijoPreventa
 
 
 def traerCatalogo():

@@ -9,7 +9,7 @@
 ```
 proyecto/
 ├── app.py               ← Archivo principal: enciende la app y define las páginas (rutas)
-├── db.py                ← Conexiones a MongoDB y Redis (solo aquí se configuran)
+├── conexionesBD.py      ← Conexiones a MongoDB y Redis (solo aquí se configuran)
 ├── f1_carga.py          ← Lógica F1: validar el JSON y guardarlo en Mongo (Paz)
 ├── f2_abrir_preventa.py ← Lógica F2: abrir la preventa en Redis con TTL (Paz)
 ├── requirements.txt     ← Lista de librerías de Python que hay que instalar

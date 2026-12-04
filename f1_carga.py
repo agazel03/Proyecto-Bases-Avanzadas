@@ -23,8 +23,8 @@
 # diccionarios de Python (y al revés).
 import json
 
-# Importamos la colección "eventos" desde db.py (ahí está la conexión).
-from db import coleccionEventos
+# Importamos la colección "eventos" desde conexionesBD.py (ahí está la conexión).
+from conexionesBD import coleccionEventos
 
 # BulkWriteError es el error que da MongoDB cuando, al guardar varios
 # documentos de una vez, alguno falla (por ejemplo, un id repetido).
