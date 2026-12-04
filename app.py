@@ -225,7 +225,7 @@ def paginaObtenerEntrada():
     SALIDAS:
         GET:  la pagina paginaObtenerEntrada.html con la lista "preventas"
               (id, nombre y categoria) y el nombre del "cliente".
-        POST: vuelve a /obtenerEntrada con un mensaje de exito (con el
+        POST: vuelve a /obtener-entrada con un mensaje de exito (con el
               codigo de la entrada) o de error.
     RESTRICCIONES:
         - Las validaciones (preventa vencida, cliente que ya tiene entrada,
