@@ -1,5 +1,5 @@
 # =====================================================================
-# limpiar_bd.py
+# limpiezaBD.py
 # ---------------------------------------------------------------------
 # Deja MongoDB y Redis vacíos, para que el proyecto empiece siempre
 # desde cero.
@@ -7,7 +7,7 @@
 # Se usa de DOS formas:
 #   1. AUTOMÁTICA: app.py llama a limpiarBases() al INICIAR el
 #      proyecto ("python app.py") y al CERRARLO (Ctrl+C en la terminal).
-#   2. MANUAL: desde la terminal con "python limpiar_bd.py" (pide
+#   2. MANUAL: desde la terminal con "python limpiezaBD.py" (pide
 #      confirmación antes de borrar).
 #
 # IMPORTANTE: no tiene botón en la app, porque el enunciado dice que
@@ -63,7 +63,7 @@ def limpiarBases():
 
 
 # ---------------------------------------------------------------------
-# MODO MANUAL: este bloque solo se ejecuta con "python limpiar_bd.py".
+# MODO MANUAL: este bloque solo se ejecuta con "python limpiezaBD.py".
 # Cuando app.py importa este archivo, este bloque NO se ejecuta.
 # ---------------------------------------------------------------------
 if __name__ == "__main__":

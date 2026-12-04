@@ -1,5 +1,5 @@
 # =====================================================================
-# f1_carga.py  —  F1: CARGA INICIAL DE LOS DATOS        (dueña: Paz)
+# cargaInicialF1.py  —  F1: CARGA INICIAL DE LOS DATOS        (dueña: Paz)
 # ---------------------------------------------------------------------
 # Lee el archivo JSON que el usuario selecciona en la página y guarda
 # sus eventos en la colección "eventos" de MongoDB.

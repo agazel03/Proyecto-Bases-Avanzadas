@@ -40,14 +40,14 @@ import os
 from conexionesBD import probarConexiones
 
 # Funcion que vacia Mongo y Redis (al iniciar y al cerrar el programa).
-from limpiar_bd import limpiarBases
+from limpiezaBD import limpiarBases
 
 # Importamos la logica de cada funcionalidad (cada una vive en su propio archivo).
-from f1_carga import guardarEventos                            # F1 (Paz)
-from f2_abrir_preventa import traerCatalogo, crearPreventa  # F2 (Paz)
-from f3_preventas_abiertas import buscarPreventasAbiertas   # F3 (Rachel)
-from f5_consulta_entradas import contarPorCategoria      # F5 (Rachel)
-from f4_obtener_entrada import  listarPreventas , obtenerEntrada  # F4 (Angel)
+from cargaInicialF1 import guardarEventos                            # F1 (Paz)
+from abrirPreventaF2 import traerCatalogo, crearPreventa  # F2 (Paz)
+from preventasAbiertasF3 import buscarPreventasAbiertas   # F3 (Rachel)
+from consultaEntradasF5 import contarPorCategoria      # F5 (Rachel)
+from obtenerEntradaF4 import  listarPreventas , obtenerEntrada  # F4 (Angel)
 # Nota: la logica de F2 se llama crearPreventa() y la ruta paginaAbrirPreventa(),
 # asi no se confunden: las rutas de app.py empiezan con "pagina".
 
@@ -104,7 +104,7 @@ def paginaPreventas():
     ENTRADAS:
         Ninguna (el usuario solo entra a http://localhost:5000/).
     SALIDAS:
-        La pagina preventas.html con una lista "preventas"; cada preventa
+        La pagina paginaPreventas.html con una lista "preventas"; cada preventa
         trae: id, nombre, categoria, disponibles y minutos.
     RESTRICCIONES:
         - Las entradas disponibles y el tiempo restante DEBEN leerse de
@@ -112,10 +112,10 @@ def paginaPreventas():
         - El nombre y la categoria se leen de MongoDB.
         - Si Redis o Mongo estan apagados, se muestra la lista vacia.
     """
-    # La lista sale de f3_preventas_abiertas.py (Redis + Mongo).
+    # La lista sale de preventasAbiertasF3.py (Redis + Mongo).
     preventas = traerPreventasVigentes()
-    # Mostramos preventas.html y le pasamos la lista de preventas.
-    return render_template("preventas.html", preventas=preventas)
+    # Mostramos paginaPreventas.html y le pasamos la lista de preventas.
+    return render_template("paginaPreventas.html", preventas=preventas)
 
 
 # F1 - Carga inicial de datos (duena: Paz)
@@ -132,11 +132,11 @@ def paginaCarga():
         GET:  ninguna.
         POST: el archivo enviado en el campo "archivo" del formulario.
     SALIDAS:
-        GET:  la pagina carga.html.
+        GET:  la pagina paginaCarga.html.
         POST: vuelve a /carga con un mensaje de exito o de error.
     RESTRICCIONES:
         - Solo se aceptan archivos con extension .json.
-        - La validacion del contenido la hace f1_carga.py.
+        - La validacion del contenido la hace cargaInicialF1.py.
     """
     # Si la persona envio el formulario...
     if request.method == "POST":
@@ -165,7 +165,7 @@ def paginaCarga():
         return redirect(url_for("paginaCarga"))
 
     # Si solo entro a la pagina (GET), mostramos el formulario.
-    return render_template("carga.html")
+    return render_template("paginaCarga.html")
 
 
 # F2 - Abrir una preventa (duena: Paz)
@@ -179,10 +179,10 @@ def paginaAbrirPreventa():
         GET:  ninguna.
         POST: los campos del formulario "evento", "cantidad" y "minutos".
     SALIDAS:
-        GET:  la pagina abrir_preventa.html con la lista "catalogo".
+        GET:  la pagina paginaAbrirPreventa.html con la lista "catalogo".
         POST: vuelve a /abrir-preventa con un mensaje de exito o de error.
     RESTRICCIONES:
-        - Las validaciones las hace f2_abrir_preventa.py.
+        - Las validaciones las hace abrirPreventaF2.py.
         - Si el catalogo esta vacio, la pagina pide hacer primero la carga (F1).
     """
     # Si la persona envio el formulario...
@@ -209,7 +209,7 @@ def paginaAbrirPreventa():
 
     # Si solo entro a la pagina (GET), traemos el catalogo de Mongo y lo mostramos.
     catalogo = traerCatalogo()
-    return render_template("abrir_preventa.html", catalogo=catalogo)
+    return render_template("paginaAbrirPreventa.html", catalogo=catalogo)
 
 
 # F4 - Obtener una entrada (dueno: Angel)
@@ -223,13 +223,13 @@ def paginaObtenerEntrada():
         GET:  opcionalmente "cliente" en la direccion (para dejar el nombre escrito).
         POST: los campos del formulario "cliente" y "evento".
     SALIDAS:
-        GET:  la pagina obtener_entrada.html con la lista "preventas"
+        GET:  la pagina paginaObtenerEntrada.html con la lista "preventas"
               (id, nombre y categoria) y el nombre del "cliente".
         POST: vuelve a /obtenerEntrada con un mensaje de exito (con el
               codigo de la entrada) o de error.
     RESTRICCIONES:
         - Las validaciones (preventa vencida, cliente que ya tiene entrada,
-          sin entradas disponibles) las hace f4_obtener_entrada.py.
+          sin entradas disponibles) las hace obtenerEntradaF4.py.
         - Descuenta una entrada en Redis y guarda la entrada en MongoDB.
     """
     # Si la persona envio el formulario...
@@ -257,7 +257,7 @@ def paginaObtenerEntrada():
     # restante, que se muestran en la tabla de la pagina. Sigue incluyendo id, nombre y categoria.
     preventas = traerPreventasVigentes()
     return render_template(
-        "obtener_entrada.html",
+        "paginaObtenerEntrada.html",
         preventas=preventas,
         cliente=request.args.get("cliente", ""),
     )
@@ -272,7 +272,7 @@ def paginaConsulta():
     ENTRADAS:
         Ninguna.
     SALIDAS:
-        La pagina consulta.html con la lista "filas"; cada fila trae:
+        La pagina paginaConsulta.html con la lista "filas"; cada fila trae:
         categoria, totalEntradas y clientesDistintos.
     RESTRICCIONES:
         - Un cliente con varias entradas en la misma categoria cuenta una sola vez.
@@ -280,12 +280,12 @@ def paginaConsulta():
         - Si Mongo esta apagado, se muestra un mensaje de error en vez de romper la pagina.
     """
     try:
-        # La logica (agregacion de MongoDB) esta en f5_consulta_entradas.py.
+        # La logica (agregacion de MongoDB) esta en consultaEntradasF5.py.
         filas = contarPorCategoria()
     except Exception as error:
         flash(f"No se pudo consultar las entradas: {error}", "error")
         filas = []
-    return render_template("consulta.html", filas=filas)
+    return render_template("paginaConsulta.html", filas=filas)
 
 
 # ---------------------------------------------------------------------

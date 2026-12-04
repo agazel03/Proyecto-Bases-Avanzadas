@@ -1,5 +1,5 @@
 # =====================================================================
-# f2_abrir_preventa.py  —  F2: ABRIR UNA PREVENTA        (dueña: Paz)
+# abrirPreventaF2.py  —  F2: ABRIR UNA PREVENTA        (dueña: Paz)
 # ---------------------------------------------------------------------
 # El administrador escoge un evento del catálogo (MongoDB) e indica
 # cuántas entradas habrá y cuántos minutos durará la preventa.

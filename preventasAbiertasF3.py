@@ -1,5 +1,5 @@
 # =====================================================================
-# f3_preventas_abiertas.py  —  
+# preventasAbiertasF3.py  —  
 # F3:  PREVENTAS ABIERTAS  (dueña: Rachel)
 # ---------------------------------------------------------------------
 # Arma la lista de preventas vigentes para la página principal ("/").

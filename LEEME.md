@@ -8,22 +8,22 @@
 
 ```
 proyecto/
-├── app.py               ← Archivo principal: enciende la app y define las páginas (rutas)
-├── conexionesBD.py      ← Conexiones a MongoDB y Redis (solo aquí se configuran)
-├── f1_carga.py          ← Lógica F1: validar el JSON y guardarlo en Mongo (Paz)
-├── f2_abrir_preventa.py ← Lógica F2: abrir la preventa en Redis con TTL (Paz)
-├── requirements.txt     ← Lista de librerías de Python que hay que instalar
-├── docker-compose.yml   ← Enciende Mongo y Redis con un solo comando (opcional)
+├── app.py                       ← Archivo principal: enciende la app y define las páginas (rutas)
+├── conexionesBD.py              ← Conexiones a MongoDB y Redis (solo aquí se configuran)
+├── cargaInicialF1.py            ← Lógica F1: validar el JSON y guardarlo en Mongo (Paz)
+├── abrirPreventaF2.py           ← Lógica F2: abrir la preventa en Redis con TTL (Paz)
+├── requirements.txt             ← Lista de librerías de Python que hay que instalar
+├── docker-compose.yml           ← Enciende Mongo y Redis con un solo comando (opcional)
 ├── datos/
-│   └── eventos.json     ← Datos iniciales que dio la profe
-├── templates/           ← Páginas HTML (lo que se ve)
-│   ├── base.html        ← Molde común: encabezado (cliente), mensajes y pie de página (administración)
-│   ├── preventas.html   ← Página principal = F3 Preventas abiertas
-│   ├── carga.html       ← Pantalla F1
-│   ├── abrir_preventa.html ← Pantalla F2
-│   └── pendiente.html   ← Página temporal (se borra al terminar)
+│   └── eventos.json             ← Datos iniciales que dio la profe
+├── templates/                   ← Páginas HTML (lo que se ve)
+│   ├── plantillaBase.html       ← Molde común: encabezado (cliente), mensajes y pie de página (administración)
+│   ├── paginaPreventas.html     ← Página principal = F3 Preventas abiertas
+│   ├── paginaCarga.html         ← Pantalla F1
+│   ├── paginaAbrirPreventa.html ← Pantalla F2
+│   └── pendiente.html           ← Página temporal (se borra al terminar)
 └── static/
-    └── estilo.css       ← Colores, letras y espacios
+    └── estilo.css               ← Colores, letras y espacios
 ```
 
 **Dueños de cada funcionalidad:**
@@ -85,7 +85,7 @@ Si sale ✘ en alguna, es que Mongo o Redis no están encendidos (revisar Docker
 ## 4. Dejar las bases de datos vacías (para pruebas)
 Antes de probar la carga inicial o de ir a la revisión:
 ```
-python limpiar_bd.py
+python limpiezaBD.py
 ```
 Pide confirmación (s/n) y borra todo lo de Mongo y Redis.
 **No es parte de la app** (no lleva botón), porque el enunciado no permite funcionalidades extra.

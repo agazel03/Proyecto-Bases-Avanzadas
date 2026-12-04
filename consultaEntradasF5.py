@@ -1,5 +1,5 @@
 # =====================================================================
-# f5_consulta_entradas.py
+# consultaEntradasF5.py
 # 5:  CONSULTA DE ENTRADAS  (dueña: Rachel)
 # ---------------------------------------------------------------------
 # Por cada categoría muestra cuántas entradas se obtuvieron en total y
@@ -14,7 +14,7 @@
 #     vez como cliente, pero todas sus entradas suman al total.
 #   - Se listan también las categorías del catálogo que no tienen entradas (con 0).
 #   - Usa los campos "categoria" y "nombreClienteMinusc" de cada documento de
-#     "entradas" (los guarda f4_obtener_entrada.py).
+#     "entradas" (los guarda obtenerEntradaF4.py).
 # =====================================================================
 
 from conexionesBD import coleccionEventos, coleccionEntradas

@@ -1,6 +1,6 @@
 <!--
 =====================================================================
-obtener_entrada.html  —  F4 OBTENER UNA ENTRADA (Angel)
+paginaObtenerEntrada.html  —  F4 OBTENER UNA ENTRADA (Angel)
 ---------------------------------------------------------------------
 El cliente escribe su nombre, escoge una de las preventas abiertas
 y obtiene una entrada.
@@ -15,10 +15,10 @@ RESTRICCIONES:
   - La tabla de arriba muestra, por cada preventa abierta, las entradas
     disponibles y el tiempo restante (vienen de Redis, ver F3).
   - Las validaciones (preventa vencida, cliente repetido, sin entradas)
-    las hace f4_obtener_entrada.py; aquí solo se muestran sus mensajes.
+    las hace obtenerEntradaF4.py; aquí solo se muestran sus mensajes.
 =====================================================================
 -->
-{% extends "base.html" %}                      <!-- Usamos el molde base.html -->
+{% extends "plantillaBase.html" %}                      <!-- Usamos el molde plantillaBase.html -->
 
 {% block titulo %}Obtener entrada{% endblock %}  <!-- Título de la pestaña -->
 
@@ -54,7 +54,7 @@ RESTRICCIONES:
             <label for="cliente">Nombre del cliente</label>   <!-- Texto del campo -->
             <!-- Campo de texto para el nombre. name="cliente" es el nombre que lee Python.
                  value="{{ cliente }}" deja escrito el nombre que se usó la vez anterior.
-                 maxlength="60" coincide con largoMaximoNombre de f4_obtener_entrada.py -->
+                 maxlength="60" coincide con largoMaximoNombre de obtenerEntradaF4.py -->
             <input type="text" id="cliente" name="cliente" value="{{ cliente }}"
                    maxlength="60" placeholder="Angel Rojas" required>
 
