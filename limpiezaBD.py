@@ -27,8 +27,8 @@ from conexionesBD import coleccionEventos, coleccionEntradas, conexionRedis
 def limpiarBases():
     """
     QUÉ HACE:
-        Borra todos los eventos y entradas de MongoDB y todas las
-        preventas de Redis.
+        Borra las colecciones de eventos y entradas de MongoDB (con sus
+        índices) y todas las preventas de Redis.
     ENTRADAS:
         Ninguna.
     SALIDAS:
@@ -40,11 +40,16 @@ def limpiarBases():
     """
     try:
         # --- Limpiar MongoDB ---
-        # delete_many({}) borra todos los documentos de la colección.
-        # El {} vacío significa "sin filtro", o sea: todos.
-        # .deleted_count nos dice cuántos documentos se borraron.
-        eventosBorrados = coleccionEventos.delete_many({}).deleted_count
-        entradasBorradas = coleccionEntradas.delete_many({}).deleted_count
+        # count_documents({}) cuenta cuántos documentos hay (el {} vacío
+        # significa "sin filtro", o sea: todos), para mostrarlo al final.
+        eventosBorrados = coleccionEventos.count_documents({})
+        entradasBorradas = coleccionEntradas.count_documents({})
+        # drop() borra la colección COMPLETA: documentos e índices.
+        # Usamos drop() y no delete_many({}) porque delete_many deja los
+        # índices viejos, y un índice viejo puede chocar con los nuevos.
+        # Las colecciones y sus índices se vuelven a crear solos al usarlas.
+        coleccionEventos.drop()
+        coleccionEntradas.drop()
         # Mostramos cuántos documentos se borraron de cada colección.
         print(f"Mongo: {eventosBorrados} eventos y {entradasBorradas} entradas borrados")
     except Exception as error:
